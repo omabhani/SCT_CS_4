@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>In-page Keystroke Logger (Consent only)</title>
+</head>
+<body>
+  <h2>Keystroke Logger Demo — Use only with consent</h2>
+  <p>Start typing anywhere on this page. Click "Download log" to save.</p>
+
+  <textarea id="textArea" rows="6" cols="60" placeholder="Type here..."></textarea>
+  <br/>
+  <button id="downloadBtn">Download log</button>
+  <pre id="status"></pre>
+
+  <script>
+    // This records keystrokes only while the page is open and in focus.
+    const logs = [];
+    const status = document.getElementById('status');
+
+    function addLog(e) {
+      // Minimal info: timestamp and a readable key label
+      logs.push({
+        time: new Date().toISOString(),
+        key: e.key,
+        code: e.code,
+        ctrl: e.ctrlKey,
+        alt: e.altKey,
+        shift: e.shiftKey
+      });
+      status.textContent = `Captured ${logs.length} events (consent required)`;
+    }
+
+    // Attach listener to the textarea (so only this page/element is monitored)
+    const ta = document.getElementById('textArea');
+    ta.addEventListener('keydown', addLog);
+
+    // Download function: creates a file the user can save
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(logs, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'keystroke_log.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
